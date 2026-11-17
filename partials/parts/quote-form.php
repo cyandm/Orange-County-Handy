@@ -27,6 +27,8 @@ $form_url = rest_url('cyn/v1/quote_form');
 <div id="quote_wizard" class="mx-auto w-full max-w-[900px]">
 
 	<form id="quote_form" action="<?php echo esc_url($form_url); ?>" method="post" enctype="multipart/form-data" hx-post="<?php echo esc_url($form_url); ?>" hx-encoding="multipart/form-data" hx-swap="none" hx-disabled-elt="find button[type=submit]" class="flex flex-col gap-5 rounded-2xl bg-cynBG p-3">
+		<?php \Cyan\Theme\Classes\FormHoneypot::render(); ?>
+
 
 		<div data-quote-progress class="flex flex-col gap-3">
 

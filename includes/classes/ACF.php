@@ -212,7 +212,7 @@ class ACF
 
 
 		// register group
-		$acfGroup->register('Blog Post');
+		$acfGroup->register('Blog-Post');
 	}
 
 	private static function forServices()

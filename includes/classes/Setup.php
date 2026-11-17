@@ -29,8 +29,7 @@ class Setup {
 		FormStatuses::init();
 
 		FormNotify::init();
+
+		FormHoneypot::init();
 	}
 }
-
-
-

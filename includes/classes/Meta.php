@@ -196,24 +196,19 @@ class Meta
     public static function getUnreadCount($post_type, $read_meta_key = '_read')
     {
         if (FormStatuses::config($post_type)) {
-            $attention = [FormStatuses::defaultStatus($post_type), 'private'];
+            $counts = (array) wp_count_posts($post_type);
+            $unread = (int) ($counts[FormStatuses::defaultStatus($post_type)] ?? 0);
+            $unread += (int) ($counts['private'] ?? 0);
             $unsent = FormStatuses::unsentStatus($post_type);
-            if ($unsent) $attention[] = $unsent;
+            if ($unsent) $unread += (int) ($counts[$unsent] ?? 0);
 
-            $query = new \WP_Query([
-                'post_type' => $post_type,
-                'post_status' => $attention,
-                'posts_per_page' => -1,
-                'fields' => 'ids',
-                'no_found_rows' => true,
-            ]);
-            return $query->found_posts;
+            return $unread;
         }
 
         $query = new \WP_Query([
             'post_type' => $post_type,
             'post_status' => 'any',
-            'posts_per_page' => -1,
+            'posts_per_page' => 1,
             'fields' => 'ids',
             'meta_query' => [
                 'relation' => 'OR',
@@ -221,7 +216,8 @@ class Meta
                 ['key' => $read_meta_key, 'value' => '1', 'compare' => '!='],
             ],
         ]);
-        return $query->found_posts;
+
+        return (int) $query->found_posts;
     }
 
     /**

@@ -105,6 +105,11 @@ class QuoteForm
 
 		if ($limited) return $limited;
 
+		// Silently discard submissions that filled the honeypot field.
+		if (FormHoneypot::isFilled($data)) {
+			return self::result(true, __('Thanks! Your request has been submitted. We will get back to you shortly.', 'orange-county-handy'), 200);
+		}
+
 		$service_id = isset($data['service']) ? (int) $data['service'] : 0;
 		$service = $service_id ? get_post($service_id) : null;
 
@@ -205,6 +210,11 @@ class QuoteForm
 		$limited = self::rateLimitError('fast');
 
 		if ($limited) return $limited;
+
+		// Silently discard submissions that filled the honeypot field.
+		if (FormHoneypot::isFilled($data)) {
+			return self::result(true, __('Thanks! Your request has been submitted. We will call you shortly.', 'orange-county-handy'), 200);
+		}
 
 		$service_id = isset($data['service']) ? (int) $data['service'] : 0;
 		$service = $service_id ? get_post($service_id) : null;

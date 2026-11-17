@@ -44,6 +44,8 @@ $form_url = rest_url('cyn/v1/contact_form');
 		hx-on::before-request="const btn = event.target.querySelector('button[type=submit]'); if (btn) btn.classList.add('is-loading'); const result = document.querySelector('#contact_form_result'); if (result) { result.hidden = true; result.textContent = ''; }"
 		hx-on::after-request="const btn = event.target.querySelector('button[type=submit]'); if (btn) btn.classList.remove('is-loading'); const result = document.querySelector('#contact_form_result'); if (!result) return; const ok = event.detail.successful; let msg = ''; try { const data = JSON.parse(event.detail.xhr.responseText); msg = data.message || data.error || ''; } catch (e) { msg = ''; } if (!msg) msg = ok ? '<?php echo esc_js(__('Thanks! Your message has been sent.', 'orange-county-handy')); ?>' : '<?php echo esc_js(__('Something went wrong. Please try again.', 'orange-county-handy')); ?>'; result.textContent = msg; result.classList.toggle('bg-cynYellow', ok); result.classList.toggle('bg-cynRed', !ok); result.classList.toggle('text-cynTextBlack', ok); result.classList.toggle('text-cynTextWhite', !ok); result.hidden = false; if (ok) event.target.reset();"
 		class="flex flex-col gap-4">
+		<?php \Cyan\Theme\Classes\FormHoneypot::render(); ?>
+
 
 		<div class="flex flex-col gap-4 lg:gap-5">
 

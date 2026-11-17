@@ -48,6 +48,11 @@ class ContactForm
 			return self::result(false, __('You have reached the sending limit for this hour. Please try again later.', 'orange-county-handy'), 429);
 		}
 
+		// Silently discard submissions that filled the honeypot field.
+		if (FormHoneypot::isFilled($data)) {
+			return self::result(true, __('Thanks! Your message has been submitted.', 'orange-county-handy'), 200);
+		}
+
 		$first_name = isset($data['first_name']) ? sanitize_text_field($data['first_name']) : '';
 		$last_name = isset($data['last_name']) ? sanitize_text_field($data['last_name']) : '';
 		$name = trim($first_name . ' ' . $last_name);
