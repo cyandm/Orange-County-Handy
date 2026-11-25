@@ -36,6 +36,9 @@ class Rest
 		self::makeRoute('/telegram/test', 'POST', [__CLASS__, 'testTelegram'], function () {
 			return current_user_can('customize');
 		});
+		self::makeRoute('/whatsapp/test', 'POST', [__CLASS__, 'testWhatsApp'], function () {
+			return current_user_can('customize');
+		});
 	}
 
 	public static function testTelegram(WP_REST_Request $request)
@@ -46,6 +49,30 @@ class Rest
 
 		if (! empty($result['ok'])) {
 			return new WP_REST_Response(['message' => __('Test message sent. Check Telegram.', 'orange-county-handy')], 200);
+		}
+
+		$error = $result['error'] !== '' ? $result['error'] : __('Test failed.', 'orange-county-handy');
+
+		return new WP_REST_Response(['error' => $error, 'message' => $error], 400);
+	}
+
+	public static function testWhatsApp(WP_REST_Request $request)
+	{
+		$token = sanitize_text_field((string) ($request->get_param('token') ?: ''));
+		$phone_number_id = sanitize_text_field((string) ($request->get_param('phone_number_id') ?: ''));
+		$to = sanitize_text_field((string) ($request->get_param('to') ?: ''));
+		$template = sanitize_key((string) ($request->get_param('template') ?: ''));
+		$language = sanitize_text_field((string) ($request->get_param('language') ?: ''));
+		$result = WhatsAppBot::sendTest(
+			$token !== '' ? $token : null,
+			$phone_number_id !== '' ? $phone_number_id : null,
+			$to !== '' ? $to : null,
+			$template !== '' ? $template : null,
+			$language !== '' ? $language : null
+		);
+
+		if (! empty($result['ok'])) {
+			return new WP_REST_Response(['message' => __('Test message sent. Check WhatsApp.', 'orange-county-handy')], 200);
 		}
 
 		$error = $result['error'] !== '' ? $result['error'] : __('Test failed.', 'orange-county-handy');

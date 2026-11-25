@@ -26,6 +26,11 @@ $telegram_error = (string) get_post_meta($post->ID, '_telegram_error', true);
 $telegram_chat = (string) get_post_meta($post->ID, '_telegram_chat_id', true);
 $telegram_sent_at = (string) get_post_meta($post->ID, '_telegram_sent_at', true);
 $has_telegram_meta = $telegram_sent !== '' || $telegram_error !== '';
+$whatsapp_sent = get_post_meta($post->ID, '_whatsapp_sent', true);
+$whatsapp_error = (string) get_post_meta($post->ID, '_whatsapp_error', true);
+$whatsapp_to = (string) get_post_meta($post->ID, '_whatsapp_to', true);
+$whatsapp_sent_at = (string) get_post_meta($post->ID, '_whatsapp_sent_at', true);
+$has_whatsapp_meta = $whatsapp_sent !== '' || $whatsapp_error !== '';
 ?>
 
 <div class="metabox-container form-status-metabox" style="padding: 12px 10px;">
@@ -139,6 +144,54 @@ $has_telegram_meta = $telegram_sent !== '' || $telegram_error !== '';
 			<?php if ($telegram_sent_at) : ?>
 				<p style="margin:6px 0 0; color:#8a1f2a; font-size:12px;">
 					<?php echo esc_html(sprintf(__('Attempted at: %s', 'orange-county-handy'), $telegram_sent_at)); ?>
+				</p>
+			<?php endif; ?>
+		</div>
+	<?php endif; ?>
+
+	<hr style="margin: 14px 0;">
+
+	<p style="margin: 0 0 8px; font-weight: 600;">
+		<?php esc_html_e('WhatsApp notification', 'orange-county-handy'); ?>
+	</p>
+
+	<?php if (! $has_whatsapp_meta) : ?>
+		<p style="margin:0; color:#646970;">
+			<?php esc_html_e('No WhatsApp delivery recorded (Cloud API not set, or not attempted).', 'orange-county-handy'); ?>
+		</p>
+	<?php elseif ($whatsapp_sent === '1') : ?>
+		<div style="background:#edfaef; border:1px solid #c3e6cb; border-radius:4px; padding:12px;">
+			<p style="margin:0 0 6px; font-weight:600; color:#1e4620;">
+				<?php esc_html_e('WhatsApp message sent', 'orange-county-handy'); ?>
+			</p>
+			<?php if ($whatsapp_to) : ?>
+				<p style="margin:0; color:#1e4620;">
+					<?php echo esc_html(sprintf(__('Sent to: %s', 'orange-county-handy'), $whatsapp_to)); ?>
+				</p>
+			<?php endif; ?>
+			<?php if ($whatsapp_sent_at) : ?>
+				<p style="margin:6px 0 0; color:#1e4620; font-size:12px;">
+					<?php echo esc_html(sprintf(__('At: %s', 'orange-county-handy'), $whatsapp_sent_at)); ?>
+				</p>
+			<?php endif; ?>
+		</div>
+	<?php else : ?>
+		<div style="background:#fcf0f1; border:1px solid #f1aeb5; border-radius:4px; padding:12px;">
+			<p style="margin:0 0 6px; font-weight:600; color:#8a1f2a;">
+				<?php esc_html_e('WhatsApp was not sent', 'orange-county-handy'); ?>
+			</p>
+			<?php if ($whatsapp_to) : ?>
+				<p style="margin:0 0 6px; color:#8a1f2a;">
+					<?php echo esc_html(sprintf(__('Recipient: %s', 'orange-county-handy'), $whatsapp_to)); ?>
+				</p>
+			<?php endif; ?>
+			<p style="margin:0; color:#8a1f2a;">
+				<strong><?php esc_html_e('Reason:', 'orange-county-handy'); ?></strong>
+				<?php echo esc_html($whatsapp_error ?: __('Unknown error.', 'orange-county-handy')); ?>
+			</p>
+			<?php if ($whatsapp_sent_at) : ?>
+				<p style="margin:6px 0 0; color:#8a1f2a; font-size:12px;">
+					<?php echo esc_html(sprintf(__('Attempted at: %s', 'orange-county-handy'), $whatsapp_sent_at)); ?>
 				</p>
 			<?php endif; ?>
 		</div>

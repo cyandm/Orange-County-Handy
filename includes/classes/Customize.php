@@ -18,9 +18,9 @@ class Customize {
 	}
 
 	public static function enqueueControls() {
-		wp_register_script( 'cyn-customize-telegram', false, [ 'customize-controls', 'jquery' ], THEME_VERSION, true );
-		wp_enqueue_script( 'cyn-customize-telegram' );
-		wp_localize_script( 'cyn-customize-telegram', 'cynTelegramCustomize', [
+		wp_register_script( 'cyn-customize-notify-tests', false, [ 'customize-controls', 'jquery' ], THEME_VERSION, true );
+		wp_enqueue_script( 'cyn-customize-notify-tests' );
+		wp_localize_script( 'cyn-customize-notify-tests', 'cynTelegramCustomize', [
 			'restUrl' => esc_url_raw( rest_url( 'cyn/v1/telegram/test' ) ),
 			'nonce' => wp_create_nonce( 'wp_rest' ),
 			'sending' => __( 'Sending…', 'orange-county-handy' ),
@@ -28,7 +28,15 @@ class Customize {
 			'failed' => __( 'Test failed.', 'orange-county-handy' ),
 			'missing' => __( 'Enter Bot Token and User ID first.', 'orange-county-handy' ),
 		] );
-		wp_add_inline_script( 'cyn-customize-telegram', <<<'JS'
+		wp_localize_script( 'cyn-customize-notify-tests', 'cynWhatsAppCustomize', [
+			'restUrl' => esc_url_raw( rest_url( 'cyn/v1/whatsapp/test' ) ),
+			'nonce' => wp_create_nonce( 'wp_rest' ),
+			'sending' => __( 'Sending…', 'orange-county-handy' ),
+			'success' => __( 'Test message sent. Check WhatsApp.', 'orange-county-handy' ),
+			'failed' => __( 'Test failed.', 'orange-county-handy' ),
+			'missing' => __( 'Enter Access Token, Phone Number ID and recipient number first.', 'orange-county-handy' ),
+		] );
+		wp_add_inline_script( 'cyn-customize-notify-tests', <<<'JS'
 (function ($) {
 	function val(id) {
 		try { return String(wp.customize(id)() || '').trim(); } catch (e) { return ''; }
@@ -59,6 +67,39 @@ class Customize {
 			$btn.prop('disabled', false);
 		});
 	});
+	$(document).on('click', '#cyn-whatsapp-test-btn', function (e) {
+		e.preventDefault();
+		var $btn = $(this);
+		var $result = $('#cyn-whatsapp-test-result');
+		var token = val('whatsapp_access_token');
+		var phoneId = val('whatsapp_phone_number_id');
+		var to = val('whatsapp_to');
+		if (!token || !phoneId || !to) {
+			$result.css('color', '#b32d2e').text(cynWhatsAppCustomize.missing);
+			return;
+		}
+		$btn.prop('disabled', true);
+		$result.css('color', '#1d2327').text(cynWhatsAppCustomize.sending);
+		$.ajax({
+			url: cynWhatsAppCustomize.restUrl,
+			method: 'POST',
+			beforeSend: function (xhr) { xhr.setRequestHeader('X-WP-Nonce', cynWhatsAppCustomize.nonce); },
+			data: {
+				token: token,
+				phone_number_id: phoneId,
+				to: to,
+				template: val('whatsapp_template_name'),
+				language: val('whatsapp_template_language')
+			},
+		}).done(function (res) {
+			$result.css('color', '#00a32a').text((res && res.message) || cynWhatsAppCustomize.success);
+		}).fail(function (xhr) {
+			var msg = (xhr.responseJSON && (xhr.responseJSON.message || xhr.responseJSON.error)) || cynWhatsAppCustomize.failed;
+			$result.css('color', '#b32d2e').text(msg);
+		}).always(function () {
+			$btn.prop('disabled', false);
+		});
+	});
 })(jQuery);
 JS
 		);
@@ -72,7 +113,7 @@ JS
 	}
 
 	/** @return bool */
-	private static function canUseTelegramTestControl() {
+	private static function canUseNotifyTestControl() {
 		return class_exists( 'WP_Customize_Control' );
 	}
 
@@ -167,13 +208,27 @@ JS
 		self::addControl('address_section', 'text', 'receiver_form_email', 'Forms Recipient', 'Contact and quote form submissions are sent here, falls back to the Email above');
 		self::addControl('address_section', 'text', 'telegram_bot_token', 'Telegram Bot Token', 'From @BotFather. When both token and User ID are set, every form submission is also sent to Telegram.');
 		self::addControl('address_section', 'text', 'telegram_user_id', 'Telegram User ID', 'Numeric chat ID that receives notifications. Start a chat with your bot first so it can message you.');
-		if ( self::canUseTelegramTestControl() ) {
+		if ( self::canUseNotifyTestControl() ) {
 			self::$wpCustomize->add_setting('telegram_test_button', ['type' => 'option', 'default' => '', 'sanitize_callback' => '__return_empty_string']);
 			self::$wpCustomize->add_control(new TelegramTestControl(self::$wpCustomize, 'telegram_test_button', [
 				'label' => __('Telegram test', 'orange-county-handy'),
 				'description' => __('Sends a test message with the Token and User ID currently entered above (Publish not required).', 'orange-county-handy'),
 				'section' => 'address_section',
 				'settings' => 'telegram_test_button',
+			]));
+		}
+		self::addControl('address_section', 'textarea', 'whatsapp_access_token', 'WhatsApp Access Token', 'Meta System User token with whatsapp_business_messaging. From Meta Business Suite / App Dashboard → WhatsApp → API Setup.');
+		self::addControl('address_section', 'text', 'whatsapp_phone_number_id', 'WhatsApp Phone Number ID', 'Numeric Phone number ID from WhatsApp → API Setup (not the display phone number).');
+		self::addControl('address_section', 'text', 'whatsapp_to', 'WhatsApp Recipient', 'کارفرما number in E.164, e.g. +19495551234. This WhatsApp receives form alerts.');
+		self::addControl('address_section', 'text', 'whatsapp_template_name', 'WhatsApp Template Name', 'Required for production. Create a Utility template in WhatsApp Manager with 4 body variables: {{1}} type, {{2}} name, {{3}} contact, {{4}} summary. Example name: form_lead_alert');
+		self::addControl('address_section', 'text', 'whatsapp_template_language', 'WhatsApp Template Language', 'Language code of the approved template, e.g. en_US or en. Default en_US.');
+		if ( self::canUseNotifyTestControl() ) {
+			self::$wpCustomize->add_setting('whatsapp_test_button', ['type' => 'option', 'default' => '', 'sanitize_callback' => '__return_empty_string']);
+			self::$wpCustomize->add_control(new WhatsAppTestControl(self::$wpCustomize, 'whatsapp_test_button', [
+				'label' => __('WhatsApp test', 'orange-county-handy'),
+				'description' => __('Uses the WhatsApp fields above (Publish not required). With a template name set, sends a template; otherwise free-form text (only works inside an open 24h WhatsApp window).', 'orange-county-handy'),
+				'section' => 'address_section',
+				'settings' => 'whatsapp_test_button',
 			]));
 		}
 		self::addControl('address_section', 'text', 'service_areas', 'Service Areas');

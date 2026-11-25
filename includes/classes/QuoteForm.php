@@ -279,6 +279,10 @@ class QuoteForm
 		if (get_post_meta($post_id, '_telegram_sent', true) === '') {
 			TelegramBot::applyResult($post_id, TelegramBot::notifyQuote($payload));
 		}
+
+		if (get_post_meta($post_id, '_whatsapp_sent', true) === '') {
+			WhatsAppBot::applyResult($post_id, WhatsAppBot::notifyQuote($payload));
+		}
 	}
 
 	/**
