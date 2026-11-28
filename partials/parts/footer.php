@@ -9,6 +9,8 @@ $service_areas = get_option('service_areas');
 $instagram_link = get_option('instagram_link');
 $email_address = get_option('email_address');
 $copyright_text = get_option('copyright_text');
+$instagram_path = trim((string) (wp_parse_url((string) $instagram_link, PHP_URL_PATH) ?: ''), '/');
+$instagram_handle = $instagram_path !== '' ? strtok($instagram_path, '/') : ltrim((string) $instagram_link, '@');
 
 $menu_class = 'flex flex-col gap-1.5 text-sm font-normal text-cynTextWhite [&>li>a]:transition-all [&>li>a]:duration-300 [&>li>a]:hover:text-cynYellow [&>li[aria-current=page]>a]:text-cynYellow';
 $bottom_menu_class = "flex flex-wrap items-center gap-4 lg:gap-10 text-sm font-normal text-cynTextWhite [&>li]:flex [&>li]:items-center [&>li]:gap-4 lg:[&>li]:gap-10 [&>li]:before:content-['|'] [&>li]:before:text-cynTextWhite/40 [&>li>a]:transition-all [&>li>a]:duration-300 [&>li>a]:hover:text-cynYellow";
@@ -75,7 +77,7 @@ $has_contact = $phone_number || $service_areas || $instagram_link || $email_addr
 										<?php Icon::print('Instagram'); ?>
 									</i>
 									<span class="truncate">
-										<?php echo esc_html($instagram_link); ?>
+										<?php echo esc_html($instagram_handle); ?>
 									</span>
 								</a>
 							<?php endif; ?>

@@ -16,7 +16,7 @@ class TwilioSms
 	 */
 	public static function accountSid()
 	{
-		return trim((string) (get_option('twilio_account_sid', '') ?: get_option('och_tw_sid', '')));
+		return trim((string) get_option('twilio_account_sid', ''));
 	}
 
 	/**
@@ -24,7 +24,7 @@ class TwilioSms
 	 */
 	public static function authToken()
 	{
-		return trim((string) (get_option('twilio_auth_token', '') ?: get_option('och_tw_token', '')));
+		return trim((string) get_option('twilio_auth_token', ''));
 	}
 
 	/**
@@ -33,7 +33,7 @@ class TwilioSms
 	 */
 	public static function from()
 	{
-		return self::normalizePhone((string) (get_option('twilio_from', '') ?: get_option('och_tw_from', '')));
+		return self::normalizePhone((string) get_option('twilio_from', ''));
 	}
 
 	/**
@@ -42,7 +42,7 @@ class TwilioSms
 	 */
 	public static function recipients()
 	{
-		$raw = (string) (get_option('twilio_to', '') ?: get_option('och_sms_to', ''));
+		$raw = (string) get_option('twilio_to', '');
 		$numbers = [];
 
 		foreach (preg_split('/\s*,\s*/', $raw) ?: [] as $part) {
