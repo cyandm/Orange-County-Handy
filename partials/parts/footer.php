@@ -70,7 +70,7 @@ $has_contact = $phone_number || $service_areas || $instagram_link || $email_addr
 						<div class="flex flex-col gap-2.5">
 
 							<?php if ($instagram_link) : ?>
-								<a href="https://instagram.com/<?php echo esc_url($instagram_link); ?>" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-sm font-normal text-cynTextWhite transition-all duration-300 hover:text-cynYellow">
+								<a href="<?php echo esc_url($instagram_link); ?>" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-sm font-normal text-cynTextWhite transition-all duration-300 hover:text-cynYellow">
 									<i class="size-5 shrink-0 flex items-center justify-center [&_svg]:stroke-[1.5]">
 										<?php Icon::print('Instagram'); ?>
 									</i>

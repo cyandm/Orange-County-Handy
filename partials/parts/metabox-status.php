@@ -31,6 +31,11 @@ $whatsapp_error = (string) get_post_meta($post->ID, '_whatsapp_error', true);
 $whatsapp_to = (string) get_post_meta($post->ID, '_whatsapp_to', true);
 $whatsapp_sent_at = (string) get_post_meta($post->ID, '_whatsapp_sent_at', true);
 $has_whatsapp_meta = $whatsapp_sent !== '' || $whatsapp_error !== '';
+$sms_sent = get_post_meta($post->ID, '_sms_sent', true);
+$sms_error = (string) get_post_meta($post->ID, '_sms_error', true);
+$sms_to = (string) get_post_meta($post->ID, '_sms_to', true);
+$sms_sent_at = (string) get_post_meta($post->ID, '_sms_sent_at', true);
+$has_sms_meta = $sms_sent !== '' || $sms_error !== '';
 ?>
 
 <div class="metabox-container form-status-metabox" style="padding: 12px 10px;">
@@ -192,6 +197,54 @@ $has_whatsapp_meta = $whatsapp_sent !== '' || $whatsapp_error !== '';
 			<?php if ($whatsapp_sent_at) : ?>
 				<p style="margin:6px 0 0; color:#8a1f2a; font-size:12px;">
 					<?php echo esc_html(sprintf(__('Attempted at: %s', 'orange-county-handy'), $whatsapp_sent_at)); ?>
+				</p>
+			<?php endif; ?>
+		</div>
+	<?php endif; ?>
+
+	<hr style="margin: 14px 0;">
+
+	<p style="margin: 0 0 8px; font-weight: 600;">
+		<?php esc_html_e('SMS notification (Twilio)', 'orange-county-handy'); ?>
+	</p>
+
+	<?php if (! $has_sms_meta) : ?>
+		<p style="margin:0; color:#646970;">
+			<?php esc_html_e('No SMS delivery recorded (Twilio not set, or not attempted).', 'orange-county-handy'); ?>
+		</p>
+	<?php elseif ($sms_sent === '1') : ?>
+		<div style="background:#edfaef; border:1px solid #c3e6cb; border-radius:4px; padding:12px;">
+			<p style="margin:0 0 6px; font-weight:600; color:#1e4620;">
+				<?php esc_html_e('SMS sent', 'orange-county-handy'); ?>
+			</p>
+			<?php if ($sms_to) : ?>
+				<p style="margin:0; color:#1e4620;">
+					<?php echo esc_html(sprintf(__('Sent to: %s', 'orange-county-handy'), $sms_to)); ?>
+				</p>
+			<?php endif; ?>
+			<?php if ($sms_sent_at) : ?>
+				<p style="margin:6px 0 0; color:#1e4620; font-size:12px;">
+					<?php echo esc_html(sprintf(__('At: %s', 'orange-county-handy'), $sms_sent_at)); ?>
+				</p>
+			<?php endif; ?>
+		</div>
+	<?php else : ?>
+		<div style="background:#fcf0f1; border:1px solid #f1aeb5; border-radius:4px; padding:12px;">
+			<p style="margin:0 0 6px; font-weight:600; color:#8a1f2a;">
+				<?php esc_html_e('SMS was not sent', 'orange-county-handy'); ?>
+			</p>
+			<?php if ($sms_to) : ?>
+				<p style="margin:0 0 6px; color:#8a1f2a;">
+					<?php echo esc_html(sprintf(__('Recipient: %s', 'orange-county-handy'), $sms_to)); ?>
+				</p>
+			<?php endif; ?>
+			<p style="margin:0; color:#8a1f2a;">
+				<strong><?php esc_html_e('Reason:', 'orange-county-handy'); ?></strong>
+				<?php echo esc_html($sms_error ?: __('Unknown error.', 'orange-county-handy')); ?>
+			</p>
+			<?php if ($sms_sent_at) : ?>
+				<p style="margin:6px 0 0; color:#8a1f2a; font-size:12px;">
+					<?php echo esc_html(sprintf(__('Attempted at: %s', 'orange-county-handy'), $sms_sent_at)); ?>
 				</p>
 			<?php endif; ?>
 		</div>

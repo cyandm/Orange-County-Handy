@@ -39,6 +39,9 @@ class Rest
 		self::makeRoute('/whatsapp/test', 'POST', [__CLASS__, 'testWhatsApp'], function () {
 			return current_user_can('customize');
 		});
+		self::makeRoute('/twilio/test', 'POST', [__CLASS__, 'testTwilio'], function () {
+			return current_user_can('customize');
+		});
 	}
 
 	public static function testTelegram(WP_REST_Request $request)
@@ -73,6 +76,28 @@ class Rest
 
 		if (! empty($result['ok'])) {
 			return new WP_REST_Response(['message' => __('Test message sent. Check WhatsApp.', 'orange-county-handy')], 200);
+		}
+
+		$error = $result['error'] !== '' ? $result['error'] : __('Test failed.', 'orange-county-handy');
+
+		return new WP_REST_Response(['error' => $error, 'message' => $error], 400);
+	}
+
+	public static function testTwilio(WP_REST_Request $request)
+	{
+		$sid = sanitize_text_field((string) ($request->get_param('sid') ?: ''));
+		$token = sanitize_text_field((string) ($request->get_param('token') ?: ''));
+		$from = sanitize_text_field((string) ($request->get_param('from') ?: ''));
+		$to = sanitize_text_field((string) ($request->get_param('to') ?: ''));
+		$result = TwilioSms::sendTest(
+			$sid !== '' ? $sid : null,
+			$token !== '' ? $token : null,
+			$from !== '' ? $from : null,
+			$to !== '' ? $to : null
+		);
+
+		if (! empty($result['ok'])) {
+			return new WP_REST_Response(['message' => __('Test SMS sent. Check your phone.', 'orange-county-handy')], 200);
 		}
 
 		$error = $result['error'] !== '' ? $result['error'] : __('Test failed.', 'orange-county-handy');

@@ -14,9 +14,17 @@ export function FloatingContact() {
     toggle.setAttribute("aria-expanded", open);
   };
 
-  toggle.addEventListener("click", () => setOpen(!root.hasAttribute("data-open")));
-  document.addEventListener("click", (event) => !root.contains(event.target) && setOpen(false));
-  document.addEventListener("keydown", (event) => event.key === "Escape" && setOpen(false));
+  toggle.addEventListener("click", () =>
+    setOpen(!root.hasAttribute("data-open")),
+  );
+  document.addEventListener(
+    "click",
+    (event) => !root.contains(event.target) && setOpen(false),
+  );
+  document.addEventListener(
+    "keydown",
+    (event) => event.key === "Escape" && setOpen(false),
+  );
 
   copy?.addEventListener("click", () => {
     navigator.clipboard?.writeText(copy.dataset.copy).then(() => {

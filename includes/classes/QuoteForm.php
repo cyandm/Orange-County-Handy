@@ -283,6 +283,10 @@ class QuoteForm
 		if (get_post_meta($post_id, '_whatsapp_sent', true) === '') {
 			WhatsAppBot::applyResult($post_id, WhatsAppBot::notifyQuote($payload));
 		}
+
+		if (get_post_meta($post_id, '_sms_sent', true) === '') {
+			TwilioSms::applyResult($post_id, TwilioSms::notifyQuote($payload));
+		}
 	}
 
 	/**

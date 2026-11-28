@@ -24264,9 +24264,18 @@
       root.toggleAttribute("data-open", open);
       toggle.setAttribute("aria-expanded", open);
     };
-    toggle.addEventListener("click", () => setOpen(!root.hasAttribute("data-open")));
-    document.addEventListener("click", (event2) => !root.contains(event2.target) && setOpen(false));
-    document.addEventListener("keydown", (event2) => event2.key === "Escape" && setOpen(false));
+    toggle.addEventListener(
+      "click",
+      () => setOpen(!root.hasAttribute("data-open"))
+    );
+    document.addEventListener(
+      "click",
+      (event2) => !root.contains(event2.target) && setOpen(false)
+    );
+    document.addEventListener(
+      "keydown",
+      (event2) => event2.key === "Escape" && setOpen(false)
+    );
     copy?.addEventListener("click", () => {
       navigator.clipboard?.writeText(copy.dataset.copy).then(() => {
         copy.toggleAttribute("data-copied", true);
