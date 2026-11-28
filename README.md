@@ -1,8 +1,26 @@
 # Orange County Handy — Site Admin Guide
 
-This guide is for the **site owner / content manager**. It explains where to change content, how to enter data, and how to manage form submissions — without needing a developer.
+This guide is for the **site owner / content manager / staff**, and is also written so an **AI assistant** can use it as the source of truth when helping with this theme.
 
-> Follow the WordPress admin sidebar. Menu names below match what you see in English admin.
+It explains **where** to change content and settings, **how** form alerts work (email, Telegram, WhatsApp, SMS), and **which admin path** to open for each task.
+
+> Follow the WordPress admin sidebar. Menu names below match English admin.
+
+### Important — read before any change
+
+> **Before any change or update** (content structure, settings, plugins, theme/WordPress updates, custom code, or anything beyond routine text edits), **please consult your site developer**. This guide helps you operate the site; it does not replace professional review when something could affect security, speed, or stability.
+
+> **Installing any plugin has trade-offs.** Every plugin can:
+> - slow the site or increase server load  
+> - conflict with the theme or other plugins  
+> - add security risk if abandoned or poorly maintained  
+> - break forms, email, checkout, or admin after updates  
+> - add extra dashboards, tracking, or unwanted admin notices  
+>
+> Only install plugins you truly need, keep them updated, remove unused ones, and **ask your developer before installing or replacing anything** (including SMTP, SEO, security, or “performance” plugins).
+
+**Golden rule:** almost all site-wide contact / alert settings live under  
+**Appearance → Customize → Site Information → Contact Info** → edit → **Publish**.
 
 ---
 
@@ -17,6 +35,7 @@ This guide is for the **site owner / content manager**. It explains where to cha
 
 ## Table of contents
 
+0. [Important — consult developer & plugin risks](#important--read-before-any-change)
 1. [Quick start](#1-quick-start)
 2. [Site information (Customize)](#2-site-information-customize)
 3. [Menus](#3-menus)
@@ -25,7 +44,7 @@ This guide is for the **site owner / content manager**. It explains where to cha
 6. [Blog (Posts)](#6-blog-posts)
 7. [Reviews](#7-reviews)
 8. [FAQ](#8-faq)
-9. [Forms, email & Telegram](#9-forms-email--telegram)
+9. [Forms & notifications (Email, Telegram, WhatsApp, SMS)](#9-forms--notifications-email-telegram-whatsapp-sms)
 10. [Media & images](#10-media--images)
 11. [Common tasks checklist](#11-common-tasks-checklist)
 12. [Typical URLs](#12-typical-urls)
@@ -39,10 +58,14 @@ This guide is for the **site owner / content manager**. It explains where to cha
 | Homepage | **Pages** → page with template **Home** (usually `/home`) + set as Homepage in **Settings → Reading** |
 | Blog archive | Page with slug `blogs` + set as Posts page in **Settings → Reading** |
 | Main logo | **Appearance → Customize → Site Identity** |
-| Contact info / social / form recipient | **Appearance → Customize → Site Information** |
+| Phone / display email / social / form alerts | **Appearance → Customize → Site Information** |
+| Change who gets form emails | **Customize → Site Information → Contact Info → Forms Recipient 1 / 2 / 3** → Publish |
 | Menus | **Appearance → Menus** |
+| Privacy / Terms (plain pages) | **Pages** → edit page (no special Template needed; theme `page.php`) |
 
 **Required plugin:** Advanced Custom Fields (ACF) must be active so page and service fields appear.
+
+**SMTP on production (ask your developer first):** a trusted SMTP plugin (e.g. **FluentSMTP** / WP Mail SMTP) is often needed so form emails reach real inboxes. Installing it still carries the plugin risks listed above — choose one, configure carefully, and avoid stacking multiple mail plugins.
 
 ---
 
@@ -54,24 +77,47 @@ Path: **Appearance → Customize → Site Information**
 
 | Field | Used for |
 |-------|----------|
-| Instagram / WhatsApp / X / Facebook / LinkedIn | Footer and contact areas |
+| Instagram URL | Full profile URL (footer / contact) |
+| WhatsApp URL | Public chat link (footer / contact) — **not** the Cloud API alert settings below |
+| X / Facebook / LinkedIn | Footer and contact areas |
 
 ### 2.2 Contact Info
+
+Path: **Appearance → Customize → Site Information → Contact Info**
 
 | Field | Used for |
 |-------|----------|
 | Phone Number | Main phone (header, buttons, footer) |
 | Support Phone Number | Support phone (where used in the theme) |
-| Email | Display email on the site |
-| **Forms Recipient** | Inbox for Contact & Quote forms. If empty → Email, then WordPress admin email |
-| **Telegram Bot Token** | Bot token from [@BotFather](https://t.me/BotFather) |
+| Email | Display email on the site (not necessarily the form inbox) |
+| **Forms Recipient 1** | Primary inbox for Contact & Quote form emails |
+| **Forms Recipient 2** | Optional second inbox (skipped if empty) |
+| **Forms Recipient 3** | Optional third inbox (skipped if empty) |
+| **Telegram Bot Token** | From [@BotFather](https://t.me/BotFather) |
 | **Telegram User ID** | Numeric chat ID that receives form alerts |
-| Telegram test → **Send test message** | Sends a test message (Publish not required) |
+| Telegram test → **Send test message** | Test without Publish |
+| **Twilio Account SID** | Twilio Console → Account Info (`AC…`) |
+| **Twilio Auth Token** | Twilio Console → Account Info (keep private) |
+| **Twilio From Number** | Your Twilio number, E.164 e.g. `+19495551234` |
+| **SMS Recipients** | Cell number(s) for lead SMS; comma-separate for more than one |
+| Twilio SMS test → **Send test SMS** | Test without Publish |
+| **WhatsApp Access Token** | Meta System User token (`whatsapp_business_messaging`) |
+| **WhatsApp Phone Number ID** | Numeric ID from WhatsApp → API Setup (not the display phone) |
+| **WhatsApp Recipient** | Owner number in E.164 that receives form alerts |
+| **WhatsApp Template Name** | Approved Utility template (e.g. `form_lead_alert`) with 4 body vars |
+| **WhatsApp Template Language** | e.g. `en_US` (default) |
+| WhatsApp test → **Send WhatsApp test** | Test without Publish |
 | Service Areas | e.g. Orange County, CA |
 | Work Hours | Business hours |
 | Copyright Text | Footer copyright |
 
-**Telegram note:** Both Token and User ID must be filled. The user must message the bot once (`/start`).
+**Email fallback:** if all three Forms Recipients are empty → uses **Email**, then WordPress **admin email**.
+
+**Telegram:** both Token and User ID required; user must `/start` the bot once.
+
+**SMS (Twilio):** all four Twilio fields required. Docs: [Twilio Messages API](https://www.twilio.com/docs/sms/api/message-resource).
+
+**WhatsApp Cloud API:** Access Token + Phone Number ID + Recipient required. For production, set an approved template (4 body variables: type, name, contact, summary). Free-form text only works inside Meta’s 24h window.
 
 ### 2.3 Other Logos
 
@@ -122,6 +168,7 @@ Each special page needs the correct **Template** (Page Attributes / Template).
 | About Us | `About Us` | Intro, Values, Our Story, Gallery |
 | Contact Us | `Contact Us` | Form title, subjects, quote box, quick answers |
 | Get a Quote | `Get Quote` | Full quote form page |
+| Privacy / Terms / other plain pages | *(none — default)* | Title + Editor content. Theme file: `page.php` |
 
 ### 4.1 Home — content tabs
 
@@ -243,7 +290,7 @@ Menu: **FAQ**
 
 ---
 
-## 9. Forms, email & Telegram
+## 9. Forms & notifications (Email, Telegram, WhatsApp, SMS)
 
 | Form | On the site | In admin |
 |------|-------------|----------|
@@ -254,15 +301,40 @@ Menu: **FAQ**
 ### 9.1 After someone submits
 
 1. An admin post is created immediately  
-2. The visitor sees a **success** message right away (they are not kept waiting on email/Telegram)  
-3. Email and Telegram are sent **in the background** a moment later  
-4. HTML email goes to **Forms Recipient** (needs working SMTP on the server)  
-5. If Telegram Token + User ID are set, the same info is sent to Telegram  
-6. Default status is usually **Unread**; if email fails → **Unsend**
+2. The visitor sees **success** right away (not waiting on email/Telegram/WhatsApp/SMS)  
+3. Notifications are sent **in the background** a moment later  
+4. Channels (each only if configured):  
+   - **Email** → every filled Forms Recipient (1–3)  
+   - **Telegram** → if Token + User ID set  
+   - **WhatsApp** → if Cloud API fields set  
+   - **SMS** → if Twilio fields set  
+5. Default status is usually **Unread**; if **email** fails → **Unsend**
 
-**How background delivery works (brief):** the theme tries to send right after the success response (PHP-FPM when available, plus a quick background request). If that does not finish, WordPress Cron retries within about 15 seconds so messages are not stuck waiting for random site traffic.
+**Background delivery (brief):** theme tries right after the success response (PHP-FPM when available + background request). If unfinished, WP-Cron retries within ~15 seconds.
 
-### 9.2 Statuses
+### 9.2 How to change who gets form emails
+
+1. **Appearance → Customize → Site Information → Contact Info**  
+2. Set **Forms Recipient 1** (and optionally **2** / **3**)  
+3. Click **Publish**  
+4. Submit a test Contact or Quote and open the item in admin → Status box → **Email notification**  
+
+Empty slots are skipped. Same email in two slots is only used once.  
+If mail shows **sent** but the inbox is empty → check spam + FluentSMTP / SMTP logs (SMTP “sent” ≠ guaranteed inbox).
+
+### 9.3 How to set Telegram / WhatsApp / SMS
+
+All under the same **Contact Info** section:
+
+| Channel | Fill these | Test button |
+|---------|------------|-------------|
+| Telegram | Bot Token + User ID | **Send test message** |
+| SMS | Account SID + Auth Token + From + SMS Recipients | **Send test SMS** |
+| WhatsApp | Access Token + Phone Number ID + Recipient (+ Template Name/Language for production) | **Send WhatsApp test** |
+
+Do **not** keep old Code Snippets that also send Telegram/SMS — the theme already does this (duplicates).
+
+### 9.4 Statuses
 
 #### Quote Requests
 
@@ -288,35 +360,42 @@ Menu: **FAQ**
 
 Opening an **Unread** item usually moves it to the next working status.
 
-### 9.3 Status box on the edit screen
+### 9.5 Status box on the edit screen
 
-On each Quote / Contact:
+On each Quote / Contact you can see:
 
 - Manual status dropdown  
-- **Email notification** result (success / failure + reason)  
-- **Telegram notification** result (success / failure + reason)  
+- **Email** result (+ recipients)  
+- **Telegram** result  
+- **WhatsApp** result  
+- **SMS (Twilio)** result  
 
-### 9.4 Notification setup
+Use the **Reason** line when something failed.
 
-1. Customize → Contact Info → **Forms Recipient**  
-2. Telegram: Token + User ID → **Send test message**  
-3. On production, use an SMTP plugin (WP Mail SMTP / FluentSMTP, etc.)  
-
-> On local environments, email often does not reach a real inbox. Check **Unsend** and the reason in the Status box.
-
-### 9.5 Quote photos
+### 9.6 Quote photos
 
 On the full **Get a Quote** form, customers may attach project photos (optional).
 
 | Topic | Detail |
 |-------|--------|
-| Allowed formats | JPG, PNG, WebP, GIF, plus phone formats **HEIC / HEIF** (iPhone) and **AVIF** (newer Android) |
+| Allowed formats | JPG, PNG, WebP, GIF, plus **HEIC / HEIF** (iPhone) and **AVIF** |
 | Limits | Up to 8 files, max 10 MB each |
-| Storage | Saved under Media uploads in a protected `quotes` folder (not the Media Library grid) |
-| Email | Preview in the HTML email **and** files attached |
-| Telegram | Text summary first, then photos (JPG/PNG as an album; HEIC/WebP/GIF/AVIF as documents) |
+| Storage | Protected `quotes` uploads folder (not Media Library grid) |
+| Email | Preview in HTML + file attachments |
+| Telegram | Text first, then photos (JPG/PNG album; other formats as documents) |
+| SMS / WhatsApp | Short text summary only (no photo attach) |
 
-If Imagick on the server supports HEIC, iPhone photos may be converted to JPG for easier preview. Check Email / Telegram results in the Status box if something did not arrive.
+### 9.7 Theme option keys (for developers / AI)
+
+| Setting | `get_option` key |
+|---------|------------------|
+| Forms Recipient 1 / 2 / 3 | `receiver_form_email_one` / `_two` / `_three` |
+| Display email | `email_address` |
+| Telegram | `telegram_bot_token`, `telegram_user_id` |
+| Twilio | `twilio_account_sid`, `twilio_auth_token`, `twilio_from`, `twilio_to` |
+| WhatsApp | `whatsapp_access_token`, `whatsapp_phone_number_id`, `whatsapp_to`, `whatsapp_template_name`, `whatsapp_template_language` |
+
+Classes: `FormMail`, `TelegramBot`, `WhatsAppBot`, `TwilioSms` under `includes/classes/`.
 
 ---
 
@@ -336,42 +415,21 @@ Compress images before upload when possible.
 
 ## 11. Common tasks checklist
 
-### Change phone or display email
-
-Customize → Site Information → Contact Info → Publish
-
-### Change form inbox
-
-Same section → **Forms Recipient** (+ Telegram if needed)
-
-### Add a service
-
-1. Services → Add Service  
-2. Title + Featured Image + Order  
-3. Fill ACF tabs  
-4. Publish  
-
-### Edit the homepage
-
-Pages → Home → ACF tabs → Update
-
-### Publish a blog post
-
-Posts → Add Post → featured image + category → Publish
-
-### Add a review
-
-Reviews → Add Review → name + rating + text → Publish
-
-### Add an FAQ
-
-1. Create Place / Category if needed  
-2. FAQ → Add FAQ  
-3. Optionally select it on Home / Service  
-
-### Follow up on a quote
-
-Quote Requests → open item → change Status → if Unsend, read email/Telegram reason
+| I want to… | Go here |
+|------------|---------|
+| Change phone or display email | **Customize → Site Information → Contact Info** → Publish |
+| Change who receives form emails | Same → **Forms Recipient 1 / 2 / 3** → Publish |
+| Turn on / test Telegram alerts | Same → Token + User ID → **Send test message** |
+| Turn on / test SMS alerts | Same → Twilio fields → **Send test SMS** |
+| Turn on / test WhatsApp alerts | Same → WhatsApp Cloud API fields → **Send WhatsApp test** |
+| Change Instagram / social links | **Customize → Site Information → Social Media** |
+| Edit Privacy / Terms | **Pages** → open page → Editor → Update |
+| Add a service | **Services → Add** → Title + image + Order + ACF → Publish |
+| Edit homepage | **Pages → Home** → ACF tabs → Update |
+| Publish a blog post | **Posts → Add Post** → image + category → Publish |
+| Add a review | **Reviews → Add Review** → name + rating + text → Publish |
+| Add an FAQ | **FAQ → Add** (+ Place/Category) |
+| Follow up a quote | **Quote Requests** → open → Status; if Unsend, read Email reason in Status box |
 
 ---
 
@@ -387,6 +445,7 @@ Quote Requests → open item → change Status → if Unsend, read email/Telegra
 | `/service/…` | Single service |
 | `/blogs/` | Blog archive |
 | `/review/` | Reviews archive |
+| `/privacy-policy/` (example) | Plain page via `page.php` |
 
 You can change page slugs under **Pages**; update menus afterward.
 
@@ -397,19 +456,40 @@ You can change page slugs under **Pages**; update menus afterward.
 Theme: **Orange County Handy**  
 Developer: [Cyan Dm](https://cyandm.com)
 
-For bugs or code/design changes, contact the development team. For **content, images, services, blog, FAQ, reviews, and form follow-up**, this guide is enough.
+**Always consult your site developer** before updates, new plugins, or structural changes. For day-to-day **content, images, services, blog, FAQ, reviews, and form follow-up**, this guide is enough.
+
+**For AI assistants:** prefer admin paths in this README over inventing new settings screens. Remind the user to consult their developer before installing plugins or making risky changes. Form alert settings are Customizer options (not ACF). Do not tell the user to edit PHP for recipient emails — use Forms Recipient 1–3.
 
 ---
 ---
 
 # فارسی — راهنمای مدیر سایت
 
-این راهنما برای **کارفرما / مدیر محتوا** است. هدف این است که بدون نیاز به برنامه‌نویس، بدانی هر بخش سایت از کجا عوض می‌شود، دادهٔ جدید چطور وارد می‌شود، و درخواست‌های فرم کجا مدیریت می‌شوند.
+این راهنما برای **کارفرما / مدیر محتوا / کارمند** است و طوری نوشته شده که **هوش مصنوعی** هم با خواندنش بتواند دقیق راهنمایی کند.
 
-> منوی وردپرس را از نوار کناری ادمین دنبال کن. نام‌ها دقیقاً همان چیزی است که در ادمین انگلیسی می‌بینی.
+هدف: بدانی هر بخش از **کجا** عوض می‌شود، فرم‌ها چطور اعلان می‌فرستند (ایمیل، تلگرام، واتس‌اپ، SMS)، و برای هر کار کدام مسیر ادمین را باز کنی.
+
+> منوی وردپرس را از نوار کناری ادمین دنبال کن. نام‌ها همان ادمین انگلیسی است.
+
+### مهم — قبل از هر تغییر بخوانید
+
+> **برای هر تغییر یا به‌روزرسانی** (ساختار محتوا، تنظیمات، نصب/حذف افزونه، آپدیت وردپرس یا قالب، کد سفارشی، یا هر کار فراتر از ویرایش متن روزمره) **حتماً با توسعه‌دهندهٔ سایت خود مشورت کنید.** این راهنما برای کار کردن با سایت است؛ جایگزین بررسی تخصصی از نظر امنیت، سرعت و پایداری نیست.
+
+> **با نصب هر افزونه معایبی هم همراه است.** هر افزونه می‌تواند:
+> - سایت را کند کند یا فشار سرور را بالا ببرد  
+> - با قالب یا افزونه‌های دیگر تداخل داشته باشد  
+> - اگر رها یا ضعیف نگهداری شود، ریسک امنیتی ایجاد کند  
+> - بعد از آپدیت، فرم‌ها، ایمیل، یا پنل ادمین را خراب کند  
+> - داشبورد اضافه، ردیابی ناخواسته، یا اعلان‌های مزاحم بیاورد  
+>
+> فقط افزونه‌ای را نصب کنید که واقعاً لازم است، به‌روز نگه دارید، افزونهٔ بلااستفاده را حذف کنید، و **قبل از نصب یا تعویض هر افزونه** (از جمله SMTP، سئو، امنیت، یا «افزایش سرعت») **از توسعه‌دهنده بپرسید**.
+
+**قانون طلایی:** تقریباً همهٔ تنظیمات تماس و اعلان فرم اینجاست:  
+**Appearance → Customize → Site Information → Contact Info** → ویرایش → **Publish**.
 
 ## فهرست
 
+0. [مهم — مشورت با توسعه‌دهنده و معایب افزونه](#مهم--قبل-از-هر-تغییر-بخوانید)
 1. [شروع سریع](#1-شروع-سریع)
 2. [اطلاعات کلی سایت (Customize)](#2-اطلاعات-کلی-سایت-customize)
 3. [منوها](#3-منوها)
@@ -418,9 +498,9 @@ For bugs or code/design changes, contact the development team. For **content, im
 6. [بلاگ (Posts)](#6-بلاگ-posts)
 7. [نظرات مشتریان (Reviews)](#7-نظرات-مشتریان-reviews)
 8. [سؤالات متداول (FAQ)](#8-سؤالات-متداول-faq)
-9. [فرم‌ها، ایمیل و تلگرام](#9-فرم‌ها-ایمیل-و-تلگرام)
+9. [فرم‌ها و اعلان‌ها (ایمیل، تلگرام، واتس‌اپ، SMS)](#9-فرم‌ها-و-اعلان‌ها-ایمیل-تلگرام-واتس‌اپ-sms)
 10. [رسانه و تصاویر](#10-رسانه-و-تصاویر)
-11. [چک‌لیست کارهای رایج](#11-چکلیست-کارهای-رایج)
+11. [چک‌لیست کارهای رایج](#11-چک‌لیست-کارهای-رایج)
 12. [نقشهٔ سریع URLها](#12-نقشهٔ-سریع-urlها)
 
 ---
@@ -432,10 +512,13 @@ For bugs or code/design changes, contact the development team. For **content, im
 | صفحهٔ اصلی سایت | **Pages** → صفحه با قالب **Home** (معمولاً `/home`) + در **Settings → Reading** به‌عنوان Homepage |
 | آرشیو بلاگ | صفحه با اسلاگ `blogs` + در **Settings → Reading** به‌عنوان Posts page |
 | لوگو اصلی سایت | **Appearance → Customize → Site Identity** |
-| اطلاعات تماس / شبکه‌ها / گیرنده فرم | **Appearance → Customize → Site Information** |
+| تلفن / ایمیل نمایشی / شبکه‌ها / اعلان فرم | **Appearance → Customize → Site Information** |
+| تغییر گیرندهٔ ایمیل فرم | **Customize → Contact Info → Forms Recipient 1 / 2 / 3** → Publish |
 | منوها | **Appearance → Menus** |
+| Privacy / Terms (صفحهٔ ساده) | **Pages** → ویرایش صفحه (بدون Template خاص؛ فایل تم `page.php`) |
 
-**افزونهٔ لازم:** Advanced Custom Fields (ACF) باید فعال باشد.
+**افزونهٔ لازم:** Advanced Custom Fields (ACF) باید فعال باشد.  
+**SMTP روی سرور واقعی (اول با توسعه‌دهنده هماهنگ کنید):** معمولاً یک افزونهٔ معتبر SMTP (مثل **FluentSMTP**) لازم است تا ایمیل فرم به اینباکس برسد. نصب آن هم شامل معایب بالا می‌شود — یکی کافی است؛ چند افزونهٔ ایمیل روی هم نگذارید.
 
 ---
 
@@ -447,24 +530,42 @@ For bugs or code/design changes, contact the development team. For **content, im
 
 | فیلد | کاربرد |
 |------|--------|
-| Instagram / WhatsApp / X / Facebook / LinkedIn | لینک‌های فوتر و بخش‌های تماس |
+| Instagram URL | آدرس کامل پروفایل |
+| WhatsApp URL | لینک عمومی چت در فوتر/تماس — **غیر از** تنظیمات Cloud API پایین |
+| X / Facebook / LinkedIn | فوتر و بخش‌های تماس |
 
 ### 2.2 Contact Info
 
+مسیر: **Appearance → Customize → Site Information → Contact Info**
+
 | فیلد | کاربرد |
 |------|--------|
-| Phone Number | شماره اصلی (هدر، دکمه‌ها، فوتر) |
-| Support Phone Number | شماره پشتیبانی |
+| Phone Number | شماره اصلی |
+| Support Phone Number | پشتیبانی |
 | Email | ایمیل نمایشی سایت |
-| **Forms Recipient** | گیرندهٔ فرم‌های Contact و Quote (اگر خالی → Email → ایمیل ادمین) |
-| **Telegram Bot Token** | توکن از [@BotFather](https://t.me/BotFather) |
-| **Telegram User ID** | آیدی عددی دریافت‌کنندهٔ اعلان |
-| Telegram test → **Send test message** | پیام آزمایشی (بدون نیاز به Publish) |
-| Service Areas | محدودهٔ خدمات |
-| Work Hours | ساعت کاری |
-| Copyright Text | کپی‌رایت فوتر |
+| **Forms Recipient 1** | اینباکس اصلی ایمیل فرم‌ها |
+| **Forms Recipient 2** | اینباکس دوم (اختیاری؛ خالی = رد می‌شود) |
+| **Forms Recipient 3** | اینباکس سوم (اختیاری) |
+| **Telegram Bot Token** | از [@BotFather](https://t.me/BotFather) |
+| **Telegram User ID** | چت‌آیدی عددی گیرنده |
+| Telegram test | پیام آزمایشی (بدون Publish) |
+| **Twilio Account SID** | کنسول Twilio (`AC…`) |
+| **Twilio Auth Token** | توکن خصوصی Twilio |
+| **Twilio From Number** | شماره Twilio به صورت E.164 مثلاً `+19495551234` |
+| **SMS Recipients** | شماره موبایل گیرندهٔ SMS؛ چندتایی با کاما |
+| Twilio SMS test | SMS آزمایشی |
+| **WhatsApp Access Token** | توکن Meta با دسترسی messaging |
+| **WhatsApp Phone Number ID** | شناسهٔ عددی API Setup (نه شمارهٔ نمایشی) |
+| **WhatsApp Recipient** | شمارهٔ کارفرما برای اعلان، E.164 |
+| **WhatsApp Template Name** | قالب Utility تأییدشده با ۴ متغیر بدنه |
+| **WhatsApp Template Language** | مثلاً `en_US` |
+| WhatsApp test | تست واتس‌اپ |
+| Service Areas / Work Hours / Copyright | محدوده، ساعت کاری، کپی‌رایت |
 
-**نکته تلگرام:** هر دو فیلد باید پر باشند و کاربر یک‌بار با ربات `/start` زده باشد.
+**Fallback ایمیل:** اگر هر سه Recipient خالی باشند → **Email** → بعد ایمیل ادمین وردپرس.  
+**تلگرام:** هر دو فیلد + یک‌بار `/start` روی ربات.  
+**SMS:** هر چهار فیلد Twilio لازم است.  
+**واتس‌اپ:** برای سایت واقعی قالب تأییدشده لازم است.
 
 ### 2.3 Other Logos
 
@@ -503,7 +604,7 @@ For bugs or code/design changes, contact the development team. For **content, im
 
 ## 4. صفحات اصلی
 
-مسیر: **Pages** — هر صفحه باید **Template** درست داشته باشد.
+مسیر: **Pages** — صفحات ویژه Template دارند؛ صفحات ساده (Privacy/Terms) بدون Template با `page.php` نمایش داده می‌شوند.
 
 | صفحه | Template | چه چیزی را ویرایش می‌کنی؟ |
 |------|----------|---------------------------|
@@ -511,6 +612,7 @@ For bugs or code/design changes, contact the development team. For **content, im
 | About Us | `About Us` | Intro، Values، Our Story، Gallery |
 | Contact Us | `Contact Us` | فرم، موضوعات، باکس Quote |
 | Get a Quote | `Get Quote` | فرم کامل درخواست قیمت |
+| Privacy / Terms و صفحات ساده | *(بدون Template)* | عنوان + محتوای ادیتور — فایل تم: `page.php` |
 
 ### 4.1 Home
 
@@ -579,7 +681,7 @@ Intro / Values / Our Story / Gallery (تا ۱۶ عکس).
 
 ---
 
-## 9. فرم‌ها، ایمیل و تلگرام
+## 9. فرم‌ها و اعلان‌ها (ایمیل، تلگرام، واتس‌اپ، SMS)
 
 | فرم | در سایت | در ادمین |
 |-----|---------|----------|
@@ -589,40 +691,46 @@ Intro / Values / Our Story / Gallery (تا ۱۶ عکس).
 
 ### بعد از ارسال
 
-1. پست در ادمین همان لحظه ساخته می‌شود  
-2. کاربر فوراً پیام **موفقیت** را می‌بیند (معطل ایمیل/تلگرام نمی‌ماند)  
-3. ایمیل و تلگرام **در پس‌زمینه** چند لحظه بعد ارسال می‌شوند  
-4. ایمیل HTML به **Forms Recipient** می‌رود (SMTP روی سرور لازم است)  
-5. اگر Token و User ID تلگرام تنظیم باشد، همان اطلاعات به تلگرام هم می‌رود  
-6. وضعیت پیش‌فرض معمولاً **Unread** است؛ اگر ایمیل خطا بدهد → **Unsend**
+1. پست در ادمین ساخته می‌شود  
+2. کاربر فوراً **موفقیت** می‌بیند  
+3. اعلان‌ها در پس‌زمینه می‌روند (اگر تنظیم شده باشند): ایمیل به Recipientهای پر، تلگرام، واتس‌اپ، SMS  
+4. وضعیت پیش‌فرض معمولاً **Unread**؛ اگر **ایمیل** خطا بدهد → **Unsend**
 
-**ارسال پس‌زمینه (خلاصه):** ترجیحاً بلافاصله بعد از پاسخ موفقیت ارسال می‌شود (PHP-FPM در صورت وجود + درخواست پس‌زمینه). اگر تمام نشود، Cron وردپرس حدود ۱۵ ثانیه بعد دوباره تلاش می‌کند تا پیام پشت ترافیک تصادفی سایت گیر نکند.
+### تغییر گیرندهٔ ایمیل فرم
 
-### عکس‌های فرم Quote
+1. **Appearance → Customize → Site Information → Contact Info**  
+2. **Forms Recipient 1** (و در صورت نیاز 2 و 3) را پر کن  
+3. **Publish**  
+4. یک فرم تست بفرست → در ادمین همان درخواست → باکس Status → **Email notification**
 
-در فرم کامل **Get a Quote** مشتری می‌تواند عکس پروژه بفرستد (اختیاری).
+اسلات خالی رد می‌شود. اگر «sent» است ولی اینباکس خالی است → اسپم + لاگ FluentSMTP/SMTP را چک کن.
 
-| موضوع | توضیح |
-|-------|--------|
-| فرمت‌های مجاز | JPG، PNG، WebP، GIF و فرمت گوشی **HEIC / HEIF** (آیفون) و **AVIF** (اندروید جدیدتر) |
-| محدودیت | حداکثر ۸ فایل، هر کدام تا ۱۰ مگابایت |
-| ذخیره | در پوشهٔ محافظت‌شدهٔ `quotes` داخل آپلودها (نه Media Library) |
-| ایمیل | پیش‌نمایش در HTML + ضمیمهٔ فایل‌ها |
-| تلگرام | ابتدا متن خلاصه، بعد عکس‌ها (JPG/PNG به‌صورت آلبوم؛ HEIC/WebP/GIF/AVIF به‌صورت فایل) |
+### تلگرام / واتس‌اپ / SMS
 
-اگر سرور Imagick با پشتیبانی HEIC داشته باشد، عکس آیفون ممکن است به JPG تبدیل شود. نتیجهٔ Email / Telegram را در باکس Status ببین.
+همان بخش Contact Info؛ برای هر کانال فیلدهای مربوط + دکمهٔ تست.  
+اسنیپت قدیمی Code Snippets برای تلگرام/SMS را حذف کن تا پیام دوبل نشود.
 
-### وضعیت‌های Quote
+### وضعیت‌ها و باکس Status
 
-Unread / Unsend / Under Review / Reviewed & Coordinated / Completed / Cancelled
+Quote: Unread / Unsend / Under Review / Reviewed & Coordinated / Completed / Cancelled  
+Contact: Unread / Unsend / Awaiting Response / Reviewed & Contacted / No Answer / Spam  
 
-### وضعیت‌های Contact
+باکس Status: نتیجهٔ Email + Telegram + WhatsApp + SMS و دلیل خطا.
 
-Unread / Unsend / Awaiting Response / Reviewed & Contacted / No Answer / Spam
+### عکس‌های Quote
 
-باکس **Status** کنار هر درخواست: تغییر دستی وضعیت + نتیجهٔ Email و Telegram.
+تا ۸ فایل، هر کدام تا ۱۰MB؛ JPG/PNG/WebP/GIF/HEIC/AVIF. در ایمیل ضمیمه + پیش‌نمایش؛ در تلگرام آلبوم/فایل؛ SMS و واتس‌اپ فقط متن کوتاه.
 
-**تنظیم:** Customize → Forms Recipient + Token/User ID تلگرام + دکمه تست. روی سرور واقعی SMTP توصیه می‌شود.
+### کلیدهای option تم (برای توسعه‌دهنده / AI)
+
+| تنظیم | کلید |
+|-------|------|
+| گیرنده ۱ / ۲ / ۳ | `receiver_form_email_one` / `_two` / `_three` |
+| تلگرام | `telegram_bot_token`, `telegram_user_id` |
+| Twilio | `twilio_account_sid`, `twilio_auth_token`, `twilio_from`, `twilio_to` |
+| واتس‌اپ | `whatsapp_access_token`, `whatsapp_phone_number_id`, `whatsapp_to`, `whatsapp_template_name`, `whatsapp_template_language` |
+
+کلاس‌ها: `FormMail`, `TelegramBot`, `WhatsAppBot`, `TwilioSms` در `includes/classes/`.
 
 ---
 
@@ -634,14 +742,17 @@ Unread / Unsend / Awaiting Response / Reviewed & Contacted / No Answer / Spam
 
 ## 11. چک‌لیست کارهای رایج
 
-- تلفن/ایمیل نمایشی → Customize → Contact Info  
-- گیرنده فرم → Forms Recipient (+ تلگرام)  
-- خدمت جدید → Services → Add → ACF → Publish  
-- صفحهٔ اصلی → Pages → Home → ACF → Update  
-- بلاگ → Posts → Add Post  
-- نظر → Reviews → Add Review  
-- FAQ → FAQ → Add (+ Place/Category)  
-- پیگیری Quote → Quote Requests → Status  
+| می‌خواهم… | برو به |
+|-----------|--------|
+| تلفن / ایمیل نمایشی | **Customize → Contact Info** → Publish |
+| گیرندهٔ ایمیل فرم | همانجا → **Forms Recipient 1 / 2 / 3** |
+| تلگرام / SMS / واتس‌اپ | همانجا → فیلدهای مربوط + دکمه تست |
+| لینک اینستاگرام و شبکه‌ها | **Customize → Social Media** |
+| Privacy / Terms | **Pages** → ویرایش محتوا |
+| خدمت جدید | **Services → Add** → ACF → Publish |
+| صفحهٔ اصلی | **Pages → Home** → ACF → Update |
+| بلاگ / نظر / FAQ | Posts / Reviews / FAQ → Add |
+| پیگیری Quote | **Quote Requests** → Status (+ دلیل Email اگر Unsend) |
 
 ---
 
@@ -657,6 +768,7 @@ Unread / Unsend / Awaiting Response / Reviewed & Contacted / No Answer / Spam
 | `/service/…` | یک خدمت |
 | `/blogs/` | بلاگ |
 | `/review/` | نظرات |
+| `/privacy-policy/` (نمونه) | صفحهٔ ساده با `page.php` |
 
 با تغییر اسلاگ در Pages، منوها را هم به‌روز کن.
 
@@ -667,4 +779,6 @@ Unread / Unsend / Awaiting Response / Reviewed & Contacted / No Answer / Spam
 قالب: **Orange County Handy**  
 توسعه‌دهنده: [Cyan Dm](https://cyandm.com)
 
-برای باگ یا تغییر کد/طراحی با تیم توسعه هماهنگ کن. برای **محتوا، تصاویر، خدمات، بلاگ، FAQ، نظرات و پیگیری فرم‌ها** همین راهنما کافی است.
+**قبل از آپدیت، نصب افزونه، یا تغییر ساختاری حتماً با توسعه‌دهنده سایت مشورت کنید.** برای کارهای روزمرهٔ **محتوا، تصاویر، خدمات، بلاگ، FAQ، نظرات و پیگیری فرم‌ها** همین راهنما کافی است.
+
+**برای دستیارهای AI:** مسیرهای همین README را بگو؛ قبل از پیشنهاد نصب افزونه یا تغییر پرریسک، کاربر را به مشورت با توسعه‌دهنده ارجاع بده. گیرندهٔ ایمیل فرم را با Forms Recipient 1–3 عوض کن، نه با ویرایش PHP.
