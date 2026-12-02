@@ -57,4 +57,39 @@ class Templates
 
 		return $page_ids ? get_permalink($page_ids[0]) : $fallback;
 	}
+
+	/**
+	 * Header CTA from Customize: quote page or phone call
+	 * @return array{url: string, label: string, aria: string}
+	 */
+	public static function getHeaderCta()
+	{
+		$action = get_option('header_cta_action', 'quote');
+		$action = in_array($action, ['quote', 'phone'], true) ? $action : 'quote';
+
+		if ($action === 'phone') {
+			$phone = trim((string) get_option('phone_number', ''));
+			$tel = preg_replace('/[^0-9+]/', '', $phone);
+
+			if ($phone !== '' && $tel !== '') {
+				return [
+					'url' => 'tel:' . $tel,
+					'label' => __('call us', 'orange-county-handy'),
+					'aria' => sprintf(__('Call %s', 'orange-county-handy'), $phone),
+				];
+			}
+		}
+
+		$quote_url = self::getPageUrl('get-quote');
+
+		if ($quote_url) {
+			return [
+				'url' => $quote_url,
+				'label' => __('get quote', 'orange-county-handy'),
+				'aria' => __('Get a quote', 'orange-county-handy'),
+			];
+		}
+
+		return ['url' => '', 'label' => '', 'aria' => ''];
+	}
 }

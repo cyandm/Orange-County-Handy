@@ -250,6 +250,22 @@ JS
 
 		self::addControl('address_section', 'text', 'phone_number', 'Phone Number');
 		self::addControl('address_section', 'text', 'phone_number_support', 'Support Phone Number');
+		self::$wpCustomize->add_setting('header_cta_action', [
+			'type' => 'option',
+			'default' => 'quote',
+			'sanitize_callback' => static fn($value) => in_array($value, ['quote', 'phone'], true) ? $value : 'quote',
+		]);
+		self::$wpCustomize->add_control('header_cta_action', [
+			'label' => __('Header button action', 'orange-county-handy'),
+			'description' => __('Desktop and mobile header CTA: open the Get Quote page, or dial the Phone Number above.', 'orange-county-handy'),
+			'section' => 'address_section',
+			'settings' => 'header_cta_action',
+			'type' => 'select',
+			'choices' => [
+				'quote' => __('Get Quote page', 'orange-county-handy'),
+				'phone' => __('Phone number (call)', 'orange-county-handy'),
+			],
+		]);
 		self::addControl('address_section', 'text', 'email_address', 'Email');
 		self::addControl('address_section', 'text', 'receiver_form_email_one', 'Forms Recipient 1', 'Primary inbox for Contact and Quote forms. Empty slots are skipped; if all three are empty, falls back to Email above.');
 		self::addControl('address_section', 'text', 'receiver_form_email_two', 'Forms Recipient 2', 'Optional second inbox. Left empty = skipped.');

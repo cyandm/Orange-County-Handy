@@ -8,7 +8,7 @@
 use Cyan\Theme\Helpers\Icon;
 use Cyan\Theme\Helpers\Templates;
 
-$quote_url = Templates::getPageUrl('get-quote');
+$header_cta = Templates::getHeaderCta();
 ?>
 
 <section id="desktop-header" class="relative z-50 border-b border-cynBorder bg-cynBG">
@@ -39,13 +39,13 @@ $quote_url = Templates::getPageUrl('get-quote');
 				<input type="hidden" name="search-type" value="all">
 			</form>
 
-			<?php if ($quote_url) : ?>
-				<a href="<?php echo esc_url($quote_url); ?>" class="primary-btn btn-have-icon">
+			<?php if ($header_cta['url']) : ?>
+				<a href="<?php echo esc_url($header_cta['url']); ?>" class="primary-btn btn-have-icon" aria-label="<?php echo esc_attr($header_cta['aria']); ?>">
 					<i class="size-6 flex items-center justify-center [&_svg]:stroke-[1.5]">
 						<?php Icon::print('Phone,-Call-11'); ?>
 					</i>
 					<span class="text-base font-normal whitespace-nowrap">
-						<?php esc_html_e('get quote', 'orange-county-handy'); ?>
+						<?php echo esc_html($header_cta['label']); ?>
 					</span>
 				</a>
 			<?php endif; ?>

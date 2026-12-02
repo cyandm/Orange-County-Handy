@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Mobile Header
  * @package CyanThemeSetup
@@ -7,7 +8,7 @@
 use Cyan\Theme\Helpers\Icon;
 use Cyan\Theme\Helpers\Templates;
 
-$quote_url = Templates::getPageUrl('get-quote');
+$header_cta = Templates::getHeaderCta();
 $search_url = add_query_arg(['s' => '', 'search-type' => 'all'], home_url('/'));
 $logo_mobile_menu = get_option('logo_mobile_menu');
 $instagram_link = get_option('instagram_link');
@@ -40,8 +41,8 @@ $has_socials = $instagram_link || $whatsapp_number || $twitter_link || $facebook
 				</i>
 			</a>
 
-			<?php if ($quote_url) : ?>
-				<a href="<?php echo esc_url($quote_url); ?>" class="flex size-10 items-center justify-center rounded-lg border border-cynYellow bg-cynYellow text-cynTextBlack transition-all duration-300" aria-label="<?php esc_attr_e('Get a quote', 'orange-county-handy'); ?>">
+			<?php if ($header_cta['url']) : ?>
+				<a href="<?php echo esc_url($header_cta['url']); ?>" class="flex size-10 items-center justify-center rounded-lg border border-cynYellow bg-cynYellow text-cynTextBlack transition-all duration-300" aria-label="<?php echo esc_attr($header_cta['aria']); ?>">
 					<i class="size-6 flex items-center justify-center [&_svg]:stroke-[1.5]">
 						<?php Icon::print('Phone,-Call-11'); ?>
 					</i>
